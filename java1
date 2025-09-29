@@ -1,0 +1,36 @@
+import java.util.ArrayList;
+import java.util.List;
+
+public class PartA_AutoboxingSum {
+
+    public static void main(String[] args) {
+        String[] stringInputs = {"100", "25", "42", "78", "15"};
+        List<Integer> integerList = new ArrayList<>();
+
+        System.out.println("Processing Input Strings:");
+        
+        for (String s : stringInputs) {
+            try {
+                int primitiveInt = Integer.parseInt(s.trim());
+                integerList.add(primitiveInt);
+                System.out.println("  - Parsed '" + s + "'. Autoboxed to Integer object and stored.");
+            } catch (NumberFormatException e) {
+                System.err.println("Error: Could not parse non-integer input: " + s);
+            }
+        }
+
+        long totalSum = calculateSum(integerList);
+        
+        System.out.println("\n--- Calculation Results ---");
+        System.out.println("List of Integer objects: " + integerList);
+        System.out.println("Total Sum of Integers: " + totalSum);
+    }
+
+    private static long calculateSum(List<Integer> list) {
+        long sum = 0;
+        for (Integer num : list) {
+            sum += num;
+        }
+        return sum;
+    }
+}

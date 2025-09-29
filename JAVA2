@@ -1,0 +1,165 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+// Employee class for Part A
+class Employee {
+    String name;
+    int age;
+    double salary;
+
+    public Employee(String name, int age, double salary) {
+        this.name = name;
+        this.age = age;
+        this.salary = salary;
+    }
+
+    @Override
+    public String toString() {
+        return "Employee{" +
+               "name='" + name + '\'' +
+               ", age=" + age +
+               ", salary=" + salary +
+               '}';
+    }
+}
+
+// Student class for Part B
+class Student {
+    String name;
+    double marks;
+
+    public Student(String name, double marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getMarks() {
+        return marks;
+    }
+}
+
+// Product class for Part C
+class Product {
+    String name;
+    double price;
+    String category;
+
+    public Product(String name, double price, String category) {
+        this.name = name;
+        this.price = price;
+        this.category = category;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    @Override
+    public String toString() {
+        return "Product{" + "name='" + name + '\'' + ", price=" + price + '}';
+    }
+}
+
+// Main class to demonstrate all parts
+public class LambdaStreamDemo {
+
+    public static void main(String[] args) {
+        System.out.println("--- Part A: Sorting Employee Objects ---");
+        sortEmployees();
+
+        System.out.println("\n--- Part B: Filtering and Sorting Students ---");
+        processStudents();
+
+        System.out.println("\n--- Part C: Stream Operations on Products ---");
+        analyzeProducts();
+    }
+
+    private static void sortEmployees() {
+        List<Employee> employees = new ArrayList<>();
+        employees.add(new Employee("Alice", 30, 75000.0));
+        employees.add(new Employee("Charlie", 25, 90000.0));
+        employees.add(new Employee("Bob", 35, 60000.0));
+        employees.add(new Employee("David", 28, 85000.0));
+
+        System.out.println("Original List: " + employees);
+
+        // Sort by name (alphabetical) using a lambda expression
+        employees.sort((e1, e2) -> e1.name.compareTo(e2.name));
+        System.out.println("Sorted by Name: " + employees);
+
+        // Sort by age (ascending) using a method reference
+        employees.sort(Comparator.comparingInt(e -> e.age));
+        System.out.println("Sorted by Age: " + employees);
+
+        // Sort by salary (descending)
+        employees.sort((e1, e2) -> Double.compare(e2.salary, e1.salary));
+        System.out.println("Sorted by Salary (descending): " + employees);
+    }
+
+    private static void processStudents() {
+        List<Student> students = Arrays.asList(
+            new Student("Emily", 85.5),
+            new Student("Frank", 72.0),
+            new Student("George", 91.0),
+            new Student("Hannah", 78.5),
+            new Student("Isabel", 65.0)
+        );
+
+        System.out.println("Students with marks > 75%:");
+        students.stream()
+                .filter(student -> student.getMarks() > 75.0)
+                .sorted(Comparator.comparingDouble(Student::getMarks))
+                .map(Student::getName)
+                .forEach(System.out::println);
+    }
+
+    private static void analyzeProducts() {
+        List<Product> products = Arrays.asList(
+            new Product("Laptop", 1200.0, "Electronics"),
+            new Product("Coffee Maker", 75.0, "Appliances"),
+            new Product("Mouse", 25.0, "Electronics"),
+            new Product("Blender", 150.0, "Appliances"),
+            new Product("Keyboard", 60.0, "Electronics"),
+            new Product("Toaster", 45.0, "Appliances")
+        );
+
+        // Group products by category
+        Map<String, List<Product>> productsByCategory = products.stream()
+            .collect(Collectors.groupingBy(Product::getCategory));
+        System.out.println("Products Grouped by Category:");
+        productsByCategory.forEach((category, productList) -> 
+            System.out.println(category + ": " + productList));
+        
+        // Find the most expensive product in each category
+        Map<String, Optional<Product>> mostExpensiveProduct = products.stream()
+            .collect(Collectors.groupingBy(
+                Product::getCategory,
+                Collectors.maxBy(Comparator.comparingDouble(Product::getPrice))
+            ));
+        System.out.println("\nMost Expensive Product in Each Category:");
+        mostExpensiveProduct.forEach((category, productOptional) -> 
+            productOptional.ifPresent(p -> System.out.println(category + ": " + p.getName() + " ($" + p.getPrice() + ")")));
+
+        // Calculate the average price of all products
+        double averagePrice = products.stream()
+            .collect(Collectors.averagingDouble(Product::getPrice));
+        System.out.println("\nAverage Price of All Products: $" + String.format("%.2f", averagePrice));
+    }
+}
